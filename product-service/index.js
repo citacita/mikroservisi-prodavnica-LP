@@ -3,6 +3,10 @@ const { products, findProductById } = require('./products');
 
 const app = express();
 
+//definise port na kojem će servis slušati zahteve
+const PORT = process.env.PORT || 3001;
+
+
 // lista svih proizvoda
 app.get('/products', (req, res) => {
   res.json(products);
@@ -20,6 +24,6 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.listen(3001, () => {
-  console.log('Product servis radi na portu 3001');
+app.listen(PORT, () => {
+  console.log(`Product servis radi na portu ${PORT}`);
 });
