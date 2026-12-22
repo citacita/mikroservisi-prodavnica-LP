@@ -15,3 +15,9 @@ jobs:
           node-version: 26
       - run: npm ci
       - run: npm test
+      - run: docker build -t product-service:${{ github.sha }} .
+      - run: docker save -o product-service.tar product-service:${{ github.sha }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: product-service-image
+          path: product-service/product-service.tar
