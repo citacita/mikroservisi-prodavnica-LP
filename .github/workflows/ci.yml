@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [product-service, order-service, notification-service]
+         service: [product-service, order-service, notification-service, user-service, api-gateway]
     defaults:
       run:
         working-directory: ${{ matrix.service }}

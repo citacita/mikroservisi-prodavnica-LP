@@ -75,6 +75,38 @@ services:
       interval: 10s
     networks: [shop-net]
 
+  user-service:
+    build: ./user-service
+    ports:
+      - "3004:3004"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3004/health"]
+      interval: 10s
+    networks: [shop-net]
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      USER_URL: http://user-service:3004
+      PRODUCT_URL: http://product-service:3001
+      ORDER_URL: http://order-service:3002
+      NOTIFICATION_URL: http://notification-service:3003
+    depends_on:
+      user-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+    networks: [shop-net]
+
 networks:
   shop-net:
 
