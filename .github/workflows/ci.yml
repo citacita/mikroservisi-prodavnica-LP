@@ -3,11 +3,14 @@ name: CI
 on: [push, pull_request]
 
 jobs:
-  product-service:
+  build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [product-service, order-service]
     defaults:
       run:
-        working-directory: product-service
+        working-directory: ${{ matrix.service }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -15,9 +18,9 @@ jobs:
           node-version: 26
       - run: npm ci
       - run: npm test
-      - run: docker build -t product-service:${{ github.sha }} .
-      - run: docker save -o product-service.tar product-service:${{ github.sha }}
+      - run: docker build -t ${{ matrix.service }}:${{ github.sha }} .
+      - run: docker save -o image.tar ${{ matrix.service }}:${{ github.sha }}
       - uses: actions/upload-artifact@v7
         with:
-          name: product-service-image
-          path: product-service/product-service.tar
+          name: ${{ matrix.service }}-image
+          path: ${{ matrix.service }}/image.tar
