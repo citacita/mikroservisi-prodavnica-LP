@@ -30,6 +30,19 @@ services:
       interval: 10s
     networks: [shop-net]
 
+  order-service:
+    build: ./order-service
+    ports:
+      - "3002:3002"
+    environment:
+      PRODUCT_URL: http://product-service:3001
+    depends_on:
+      product-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/health"]
+      interval: 10s
+    networks: [shop-net]
 networks:
   shop-net:
 
