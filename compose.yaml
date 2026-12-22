@@ -13,6 +13,19 @@ services:
       retries: 10
     networks: [shop-net]
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD}
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      retries: 10
+    networks: [shop-net]
+
   product-service:
     build: ./product-service
     ports:
@@ -36,13 +49,32 @@ services:
       - "3002:3002"
     environment:
       PRODUCT_URL: http://product-service:3001
+      RABBIT_URL: amqp://shop:${RABBIT_PASSWORD}@rabbitmq:5672
     depends_on:
       product-service:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/health"]
       interval: 10s
     networks: [shop-net]
+
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "3003:3003"
+    environment:
+      RABBIT_URL: amqp://shop:${RABBIT_PASSWORD}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/health"]
+      interval: 10s
+    networks: [shop-net]
+
 networks:
   shop-net:
 
