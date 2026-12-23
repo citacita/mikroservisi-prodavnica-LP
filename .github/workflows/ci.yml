@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-         service: [product-service, order-service, notification-service, user-service, api-gateway]
+        service: [product-service, order-service, notification-service, user-service, api-gateway]
     defaults:
       run:
         working-directory: ${{ matrix.service }}
@@ -24,7 +24,8 @@ jobs:
         with:
           name: ${{ matrix.service }}-image
           path: ${{ matrix.service }}/image.tar
-    e2e:
+
+  e2e:
     needs: build
     runs-on: ubuntu-latest
     env:
