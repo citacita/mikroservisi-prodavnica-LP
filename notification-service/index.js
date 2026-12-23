@@ -3,6 +3,7 @@ const amqp = require('amqplib');
 const { formatNotification } = require('./notification');
 
 const app = express();
+app.disable('x-powered-by');
 const notifications = [];
 
 app.get('/notifications', (req, res) => res.json(notifications));
@@ -22,4 +23,7 @@ async function start() {
   app.listen(3003, () => console.log('Notification servis radi na portu 3003'));
 }
 
-start();
+start().catch((err) => {
+  console.error('Servis nije pokrenut:', err.message);
+  process.exit(1);
+});

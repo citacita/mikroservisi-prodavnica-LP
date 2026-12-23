@@ -3,6 +3,7 @@ const { Pool } = require('pg');
 const { getProducts, findProductById } = require('./products');
 
 const app = express();
+app.disable('x-powered-by');
 const db = new Pool(); // podatke čita iz environment promenljivih
 db.on('error', (err) => console.error(err.message));
 
