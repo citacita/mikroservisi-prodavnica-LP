@@ -1,11 +1,12 @@
+const logger = require('pino')();
 const express = require('express');
 const { Pool } = require('pg');
 const { getProducts, findProductById } = require('./products');
 
 const app = express();
 app.disable('x-powered-by');
-const db = new Pool(); // podatke čita iz environment promenljivih
-db.on('error', (err) => console.error(err.message));
+const db = new Pool();
+db.on('error', (err) => logger.error(err.message));
 
 app.get('/products', async (req, res) => {
   res.json(await getProducts(db));
@@ -18,9 +19,9 @@ app.get('/products/:id', async (req, res) => {
 });
 
 app.get('/health', async (req, res) => {
-  await db.query('SELECT 1'); // proverava i bazu
+  await db.query('SELECT 1');
   res.json({ status: 'ok' });
 });
 
 const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => console.log(`Product servis radi na portu ${PORT}`));
+app.listen(PORT, () => logger.info(`Product servis radi na portu ${PORT}`));

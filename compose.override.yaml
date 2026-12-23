@@ -1,0 +1,29 @@
+x-otel: &otel
+  NODE_OPTIONS: --require @opentelemetry/auto-instrumentations-node/register
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+  OTEL_TRACES_EXPORTER: otlp
+  OTEL_METRICS_EXPORTER: otlp
+  OTEL_LOGS_EXPORTER: otlp
+  OTEL_METRIC_EXPORT_INTERVAL: "5000"
+  OTEL_SEMCONV_STABILITY_OPT_IN: http
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:0.29.2
+    ports:
+      - "3005:3000"
+    networks: [shop-net]
+    volumes:
+      - ./monitoring/prodavnica.json:/otel-lgtm/grafana/conf/provisioning/dashboards/custom/prodavnica.json:ro
+      - ./monitoring/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/prodavnica.yaml:ro
+
+  api-gateway:
+    environment: { <<: *otel, OTEL_SERVICE_NAME: api-gateway }
+  product-service:
+    environment: { <<: *otel, OTEL_SERVICE_NAME: product-service }
+  order-service:
+    environment: { <<: *otel, OTEL_SERVICE_NAME: order-service }
+  notification-service:
+    environment: { <<: *otel, OTEL_SERVICE_NAME: notification-service }
+  user-service:
+    environment: { <<: *otel, OTEL_SERVICE_NAME: user-service }
