@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-         service: [product-service, order-service, notification-service, user-service, api-gateway]
+        service: [product-service, order-service, notification-service, user-service, api-gateway]
     defaults:
       run:
         working-directory: ${{ matrix.service }}
@@ -24,3 +24,39 @@ jobs:
         with:
           name: ${{ matrix.service }}-image
           path: ${{ matrix.service }}/image.tar
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: test123
+      RABBIT_PASSWORD: test456
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: docker compose up --build -d --wait
+      - run: node --test e2e/shop.test.js
+      - if: failure()
+        run: docker compose logs
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - run: npx eslint .
+
+  sonar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
