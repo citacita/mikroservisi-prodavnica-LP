@@ -1,5 +1,7 @@
+const logger = require('pino')();
 const express = require('express');
 const { users, findUserById } = require('./users');
+
 const app = express();
 app.disable('x-powered-by');
 
@@ -11,4 +13,4 @@ app.get('/users/:id', (req, res) => {
 });
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-app.listen(3004, () => console.log('User servis radi na portu 3004'));
+app.listen(3004, () => logger.info('User servis radi na portu 3004'));

@@ -1,9 +1,10 @@
+const logger = require('pino')();
 const amqp = require('amqplib');
 let channelPromise;
 
 async function connect() {
   const connection = await amqp.connect(process.env.RABBIT_URL);
-  connection.on('error', (err) => console.error(err.message));
+  connection.on('error', (err) => logger.error(err.message));
   connection.on('close', () => { channelPromise = undefined; });
   const channel = await connection.createChannel();
   await channel.assertQueue('orders', { durable: true });
