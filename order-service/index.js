@@ -8,6 +8,7 @@ app.use(express.json());
 const PRODUCT_URL = process.env.PRODUCT_URL || 'http://localhost:3001';
 const orders = [];
 
+
 app.post('/orders', async (req, res) => {
   const { productId, quantity } = req.body || {};
   try {
