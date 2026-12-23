@@ -24,3 +24,18 @@ jobs:
         with:
           name: ${{ matrix.service }}-image
           path: ${{ matrix.service }}/image.tar
+    e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: test123
+      RABBIT_PASSWORD: test456
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: docker compose up --build -d --wait
+      - run: node --test e2e/shop.test.js
+      - if: failure()
+        run: docker compose logs
