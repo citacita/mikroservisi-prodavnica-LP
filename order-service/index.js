@@ -1,3 +1,4 @@
+const { reactiveFetch } = require('./reactive');
 const { publishOrder } = require('./queue');
 const express = require('express');
 const { createOrder } = require('./orders');
@@ -11,7 +12,7 @@ const orders = [];
 app.post('/orders', async (req, res) => {
   const { productId, quantity } = req.body || {};
   try {
-    const result = await createOrder(fetch, PRODUCT_URL, productId, quantity);
+        const result = await createOrder(reactiveFetch, PRODUCT_URL, productId, quantity);
       if (result.status === 201) {
       orders.push(result.body);
       publishOrder(result.body).catch((err) => console.error('Poruka nije poslata:', err.message));
