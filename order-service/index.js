@@ -18,7 +18,7 @@ app.post('/orders', async (req, res) => {
       publishOrder(result.body).catch((err) => console.error('Poruka nije poslata:', err.message));
     }
     res.status(result.status).json(result.body);
-  } catch (err) {
+  } catch{
     res.status(503).json({ error: 'Product servis nije dostupan' });
   }
 });
