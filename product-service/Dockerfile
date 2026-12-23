@@ -2,7 +2,7 @@
 FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 
 # 2. faza: konačan, manji image
 FROM node:26-alpine

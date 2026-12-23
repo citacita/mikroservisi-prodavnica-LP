@@ -4,6 +4,7 @@ const express = require('express');
 const { createOrder } = require('./orders');
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
 
 const PRODUCT_URL = process.env.PRODUCT_URL || 'http://localhost:3001';

@@ -1,6 +1,7 @@
 const express = require('express');
 const { users, findUserById } = require('./users');
 const app = express();
+app.disable('x-powered-by');
 
 app.get('/users', (req, res) => res.json(users));
 app.get('/users/:id', (req, res) => {
