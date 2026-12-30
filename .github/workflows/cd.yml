@@ -1,0 +1,23 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Windows]
+    env:
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      RABBIT_PASSWORD: ${{ secrets.RABBIT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy nove verzije
+        run: docker compose up --build -d --wait --remove-orphans
+      - name: Provera health endpointa
+        run: Invoke-RestMethod http://localhost:3000/health
+      - name: Provera cele aplikacije
+        run: node --test e2e/shop.test.js
+      - name: Logovi ako nesto ne uspe
+        if: failure()
+        run: docker compose logs --tail 50
